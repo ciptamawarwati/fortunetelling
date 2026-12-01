@@ -1,0 +1,28 @@
+/* Desain utama: Tenang & Elegan
+   Pasangan huruf "Luxury Serif" (Cormorant + Montserrat) dan palet ungu tua + emas
+   dipilih dari data ui-ux-pro-max (typography.csv, colors.csv). */
+:root {
+  color-scheme: light dark;
+  --font-display: "Cormorant", "Cormorant Garamond", Georgia, serif;
+  --font-body: "Montserrat", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-hanzi: "Noto Serif SC", "Songti SC", "SimSun", serif;
+  --h1-weight: 500;
+  --bg: #f8f5ef; --surface: #ffffff; --surface-2: #f2eee6;
+  --text: #1e1b2b; --muted: #5f5a6b; --line: #e6e0d4;
+  --accent: #4b3f72; --accent-ink: #ffffff; --accent-soft: #eeeaf5;
+  --danger: #b42318;
+  --wood: #2f6b3f; --fire: #b23a26; --earth: #8a6420; --metal: #5b6270; --water: #2a5590;
+  --radius: 20px; --radius-sm: 12px; --radius-btn: 999px;
+  --shadow: 0 1px 2px rgba(30, 27, 43, .04), 0 12px 40px rgba(30, 27, 43, .05);
+  --btn-tracking: .06em;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #13111c; --surface: #1c1927; --surface-2: #252135;
+    --text: #eeeaf4; --muted: #aaa4b9; --line: #332e45;
+    --accent: #c9b8f0; --accent-ink: #1a1626; --accent-soft: #2c2640;
+    --danger: #ff8a7a;
+    --shadow: none;
+  }
+}
+.hero .ornament { background: #a16207; }

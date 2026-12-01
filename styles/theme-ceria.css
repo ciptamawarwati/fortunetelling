@@ -1,0 +1,32 @@
+/* Alternatif 1: Cerah & Menggemaskan
+   Pasangan huruf "Playful Creative" (Fredoka + Nunito) dan palet merah muda + lavender
+   dari data ui-ux-pro-max. */
+:root {
+  color-scheme: light;
+  --font-display: "Fredoka", "Nunito", system-ui, sans-serif;
+  --font-body: "Nunito", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --h1-weight: 600; --h2-weight: 600; --h1-tracking: -0.01em;
+  --bg: #fff5fa; --surface: #ffffff; --surface-2: #ffedf5;
+  --text: #4a1d3a; --muted: #85506f; --line: #fbd5e5; --title: #c2255c;
+  --accent: #c2255c; --accent-ink: #ffffff; --accent-soft: #ffe3ee;
+  --input-bg: #fff9fc; --input-line: #f6c2d8;
+  --danger: #b42318;
+  --wood: #2f8a4c; --fire: #d9422b; --earth: #a06d12; --metal: #6b6f86; --water: #3567c4;
+  --radius: 32px; --radius-sm: 18px; --radius-btn: 999px;
+  --shadow: 0 10px 30px rgba(194, 37, 92, .10);
+  --btn-shadow: 0 6px 0 #8f1a44;
+}
+body {
+  background:
+    radial-gradient(circle at 8% 12%, #ffd6e7 0 90px, transparent 91px),
+    radial-gradient(circle at 92% 6%, #e7dcff 0 120px, transparent 121px),
+    radial-gradient(circle at 85% 70%, #d9f2ff 0 70px, transparent 71px),
+    var(--bg);
+  background-attachment: fixed;
+}
+.eyebrow { color: #7c4dcc; }
+.hero .ornament { width: 90px; height: 10px; border-radius: 99px; opacity: 1;
+  background: linear-gradient(90deg, #ff8fb8, #b79cff, #8fd3ff); }
+button[type="submit"]:active { transform: translateY(4px); box-shadow: 0 2px 0 #8f1a44; }
+.pillar { border: 2px dashed #f6c2d8; }
+.pillar.me { outline: 3px solid var(--accent); border-color: transparent; }

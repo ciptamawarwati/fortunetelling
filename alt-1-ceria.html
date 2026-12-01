@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Saju Ceria</title>
+<meta name="description" content="Ramalan Empat Pilar (Saju) sederhana berdasarkan tanggal dan jam lahir. Perhitungan memakai library ssaju (MIT).">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&amp;family=Nunito:wght@400;600;700&amp;display=swap">
+<link rel="stylesheet" href="styles/base.css">
+<link rel="stylesheet" href="styles/theme-ceria.css">
+</head>
+<body>
+<main>
+  <header class="hero">
+    <p class="eyebrow">Ramalan Empat Pilar · 사주</p>
+    <h1>Ramalan Saju</h1>
+    <p class="lead">Masukkan tanggal dan jam lahir Anda, lalu temukan elemen diri, keseimbangan lima unsur, dan siklus keberuntungan Anda.</p>
+    <span class="ornament" aria-hidden="true"></span>
+  </header>
+
+  <section class="card form-card" aria-labelledby="form-title">
+    <h2 id="form-title">Data kelahiran</h2>
+    <p class="note">Semua perhitungan dilakukan di perangkat Anda. Data tidak dikirim ke mana pun.</p>
+    <form id="f">
+      <div class="fields">
+        <div class="field">
+          <label for="date">Tanggal lahir (Masehi)</label>
+          <input id="date" type="date" required min="1900-01-01" max="2100-12-31" value="1995-08-17">
+        </div>
+        <div class="field">
+          <label for="time">Jam lahir</label>
+          <input id="time" type="time" value="09:30">
+        </div>
+        <div class="field">
+          <label for="gender">Jenis kelamin</label>
+          <select id="gender"><option value="여">Perempuan</option><option value="남">Laki-laki</option></select>
+          <span class="hint">Menentukan arah siklus 10 tahunan.</span>
+        </div>
+        <div class="field">
+          <label for="tz">Zona waktu tempat lahir</label>
+          <select id="tz">
+            <option value="Asia/Jakarta">WIB (Jakarta)</option>
+            <option value="Asia/Makassar">WITA (Makassar)</option>
+            <option value="Asia/Jayapura">WIT (Jayapura)</option>
+            <option value="Asia/Singapore">Singapura / Malaysia</option>
+            <option value="Asia/Seoul">Korea (Seoul)</option>
+            <option value="Asia/Tokyo">Jepang (Tokyo)</option>
+            <option value="Europe/London">London</option>
+            <option value="America/New_York">New York</option>
+          </select>
+        </div>
+      </div>
+      <label class="check"><input id="unknown" type="checkbox"> Saya tidak tahu jam lahir (pakai pukul 12:00)</label>
+      <button type="submit">Lihat ramalan</button>
+      <div id="err" class="error" role="alert"></div>
+    </form>
+  </section>
+
+  <div id="out" class="hidden" aria-live="polite"></div>
+
+  <footer>
+    <p>Hanya untuk hiburan. Teks ramalan berbahasa Indonesia di halaman ini adalah ringkasan sederhana dari hasil perhitungan, bukan nasihat profesional.</p>
+    <p>
+      Perhitungan saju memakai <a href="https://github.com/golbin/ssaju" target="_blank" rel="noopener">ssaju</a>
+      v0.2.0, Copyright &copy; 2026 Jin, dirilis di bawah Lisensi MIT.
+      <a href="vendor/SSAJU-LICENSE.txt" target="_blank">Teks lisensi lengkap</a>.
+    </p>
+    <details>
+      <summary>Pemberitahuan lisensi ssaju (MIT)</summary>
+<pre>MIT License
+
+Copyright (c) 2026 Jin
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.</pre>
+    </details>
+    <p>Desain: pilihan warna dan huruf mengacu pada data <a href="https://github.com/nextlevelbuilder/ui-ux-pro-max-skill" target="_blank" rel="noopener">UI UX Pro Max</a> (MIT).</p>
+    <nav class="designs" aria-label="Bandingkan desain">
+      <span>Bandingkan desain:</span>
+      <a href="index.html">Tenang &amp; Elegan (utama)</a>
+      <a href="alt-1-ceria.html" aria-current="page">Alt 1: Cerah &amp; Menggemaskan</a>
+      <a href="alt-2-malam.html">Alt 2: Malam Mistis</a>
+      <a href="alt-3-alam.html">Alt 3: Alam Damai</a>
+      <a href="index-before.html">Desain lama</a>
+    </nav>
+  </footer>
+</main>
+<script type="module" src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,353 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ramalan Saju</title>
+<meta name="description" content="Ramalan Empat Pilar (Saju) sederhana berdasarkan tanggal dan jam lahir. Perhitungan memakai library ssaju (MIT).">
+<style>
+  :root {
+    --bg: #f7f4ee;
+    --surface: #ffffff;
+    --surface-2: #f1ece2;
+    --text: #2a2522;
+    --muted: #6f655d;
+    --line: #e2d9cb;
+    --accent: #8a3b2e;
+    --accent-ink: #ffffff;
+    --wood: #3f7d4e; --fire: #c4452f; --earth: #a77a2b; --metal: #6b7280; --water: #2f5f9e;
+    --radius: 12px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #17140f; --surface: #221e18; --surface-2: #2b261f; --text: #efe8dd; --muted: #b0a597;
+      --line: #3a342b; --accent: #e08a6d; --accent-ink: #1a1410;
+      --wood: #6cbf80; --fire: #f07a62; --earth: #d8aa55; --metal: #a3abb8; --water: #6f9ee0;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #17140f; --surface: #221e18; --surface-2: #2b261f; --text: #efe8dd; --muted: #b0a597;
+    --line: #3a342b; --accent: #e08a6d; --accent-ink: #1a1410;
+    --wood: #6cbf80; --fire: #f07a62; --earth: #d8aa55; --metal: #a3abb8; --water: #6f9ee0;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font: 16px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  main { max-width: 760px; margin: 0 auto; padding: 32px 16px 48px; }
+  h1 { font-size: 1.8rem; margin: 0 0 4px; letter-spacing: -0.01em; }
+  h2 { font-size: 1.15rem; margin: 0 0 12px; }
+  .lead { color: var(--muted); margin: 0 0 24px; }
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; margin-bottom: 16px; }
+  form .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px 16px; }
+  label { display: block; font-size: .85rem; color: var(--muted); margin-bottom: 4px; }
+  input, select {
+    width: 100%; padding: 10px 12px; font: inherit; color: var(--text);
+    background: var(--surface-2); border: 1px solid var(--line); border-radius: 8px;
+  }
+  .check { display: flex; align-items: center; gap: 8px; margin-top: 12px; font-size: .9rem; color: var(--muted); }
+  .check input { width: auto; }
+  button {
+    margin-top: 16px; padding: 12px 20px; font: inherit; font-weight: 600; cursor: pointer;
+    background: var(--accent); color: var(--accent-ink); border: 0; border-radius: 8px;
+  }
+  button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .error { color: var(--fire); margin-top: 12px; }
+  .hidden { display: none; }
+  .pillars { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; text-align: center; }
+  .pillar { background: var(--surface-2); border-radius: 10px; padding: 10px 4px; }
+  .pillar .ttl { font-size: .78rem; color: var(--muted); }
+  .pillar .hz { font-size: 1.9rem; line-height: 1.2; font-weight: 600; }
+  .pillar .nm { font-size: .78rem; color: var(--muted); }
+  .pillar.me { outline: 2px solid var(--accent); }
+  .tag { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: .75rem; color: #fff; }
+  .bars { display: grid; gap: 8px; }
+  .bar { display: grid; grid-template-columns: 70px 1fr 24px; align-items: center; gap: 8px; font-size: .9rem; }
+  .bar .track { background: var(--surface-2); border-radius: 6px; height: 12px; overflow: hidden; }
+  .bar .fill { height: 100%; border-radius: 6px; }
+  .kv { display: grid; grid-template-columns: max-content 1fr; gap: 6px 16px; }
+  .kv dt { color: var(--muted); }
+  .kv dd { margin: 0; }
+  table { width: 100%; border-collapse: collapse; font-size: .88rem; }
+  th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { color: var(--muted); font-weight: 500; }
+  tr.now td { background: var(--surface-2); font-weight: 600; }
+  .tbl-wrap { overflow-x: auto; }
+  details summary { cursor: pointer; color: var(--accent); }
+  pre { white-space: pre-wrap; word-break: break-word; font-size: .8rem; background: var(--surface-2); padding: 12px; border-radius: 8px; }
+  footer { font-size: .82rem; color: var(--muted); margin-top: 24px; }
+  footer a, .card a { color: var(--accent); }
+  .note { font-size: .85rem; color: var(--muted); }
+</style>
+</head>
+<body>
+<main>
+  <h1>Ramalan Saju</h1>
+  <p class="lead">Ramalan Empat Pilar ala Korea (사주, <i>saju</i>) dari tanggal dan jam lahir Anda.</p>
+
+  <section class="card">
+    <form id="f">
+      <div class="grid">
+        <div><label for="date">Tanggal lahir (Masehi)</label><input id="date" type="date" required min="1900-01-01" max="2100-12-31" value="1995-08-17"></div>
+        <div><label for="time">Jam lahir</label><input id="time" type="time" value="09:30"></div>
+        <div>
+          <label for="gender">Jenis kelamin</label>
+          <select id="gender"><option value="여">Perempuan</option><option value="남">Laki-laki</option></select>
+        </div>
+        <div>
+          <label for="tz">Zona waktu tempat lahir</label>
+          <select id="tz">
+            <option value="Asia/Jakarta">WIB (Jakarta)</option>
+            <option value="Asia/Makassar">WITA (Makassar)</option>
+            <option value="Asia/Jayapura">WIT (Jayapura)</option>
+            <option value="Asia/Singapore">Singapura / Malaysia</option>
+            <option value="Asia/Seoul">Korea (Seoul)</option>
+            <option value="Asia/Tokyo">Jepang (Tokyo)</option>
+            <option value="Europe/London">London</option>
+            <option value="America/New_York">New York</option>
+          </select>
+        </div>
+      </div>
+      <label class="check"><input id="unknown" type="checkbox"> Saya tidak tahu jam lahir (pakai pukul 12:00)</label>
+      <button type="submit">Lihat ramalan</button>
+      <div id="err" class="error" role="alert"></div>
+    </form>
+  </section>
+
+  <div id="out" class="hidden" aria-live="polite"></div>
+
+  <footer>
+    <p>Hanya untuk hiburan. Teks ramalan berbahasa Indonesia di halaman ini adalah ringkasan sederhana dari hasil perhitungan, bukan nasihat profesional.</p>
+    <p>
+      Perhitungan saju memakai <a href="https://github.com/golbin/ssaju" target="_blank" rel="noopener">ssaju</a>
+      v0.2.0, Copyright &copy; 2026 Jin, dirilis di bawah Lisensi MIT.
+      <a href="vendor/SSAJU-LICENSE.txt" target="_blank">Teks lisensi lengkap</a>.
+    </p>
+    <details>
+      <summary>Pemberitahuan lisensi ssaju (MIT)</summary>
+<pre>MIT License
+
+Copyright (c) 2026 Jin
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.</pre>
+    </details>
+  </footer>
+</main>
+
+<script type="module">
+import { calculateSaju } from "./vendor/ssaju.mjs";
+
+// ---- Kamus istilah (Korea/Hanzi -> Indonesia) ----
+const EL = {
+  "목": { id: "Kayu",  c: "var(--wood)",  trait: "tumbuh dan berkembang, idealis, suka menolong, dan punya rasa ingin maju" },
+  "화": { id: "Api",   c: "var(--fire)",  trait: "hangat, ekspresif, penuh semangat, dan mudah menarik perhatian" },
+  "토": { id: "Tanah", c: "var(--earth)", trait: "stabil, bisa dipercaya, sabar, dan pandai menjadi penengah" },
+  "금": { id: "Logam", c: "var(--metal)", trait: "tegas, berprinsip, rapi, dan punya rasa keadilan yang kuat" },
+  "수": { id: "Air",   c: "var(--water)", trait: "cerdas, luwes, intuitif, dan pandai beradaptasi" },
+};
+const STEM = {
+  "甲": ["Jia", "목", "+"], "乙": ["Yi", "목", "-"], "丙": ["Bing", "화", "+"], "丁": ["Ding", "화", "-"],
+  "戊": ["Wu", "토", "+"], "己": ["Ji", "토", "-"], "庚": ["Geng", "금", "+"], "辛": ["Xin", "금", "-"],
+  "壬": ["Ren", "수", "+"], "癸": ["Gui", "수", "-"],
+};
+const BRANCH = {
+  "子": "Tikus", "丑": "Kerbau", "寅": "Macan", "卯": "Kelinci", "辰": "Naga", "巳": "Ular",
+  "午": "Kuda", "未": "Kambing", "申": "Monyet", "酉": "Ayam", "戌": "Anjing", "亥": "Babi",
+};
+const TEN = {
+  "비견": ["Teman Sejajar", "kemandirian dan rekan setara; cocok untuk kerja sama sekaligus bersaing sehat"],
+  "겁재": ["Perebut Harta", "persaingan dan keberanian; waspadai pengeluaran dan keputusan terburu-buru"],
+  "식신": ["Dewa Makanan", "kreativitas, kenikmatan hidup, dan hasil kerja yang terlihat"],
+  "상관": ["Pelukai Pejabat", "ekspresi diri dan ide baru; jaga ucapan agar tidak menyinggung"],
+  "편재": ["Harta Tak Terduga", "peluang usaha dan rezeki dari arah yang tidak disangka"],
+  "정재": ["Harta Tetap", "penghasilan stabil; kerja keras yang tekun akan berbuah"],
+  "편관": ["Tekanan & Tantangan", "ujian dan tuntutan disiplin yang menguatkan diri"],
+  "정관": ["Jabatan & Tanggung Jawab", "reputasi, aturan, dan kepercayaan dari atasan"],
+  "편인": ["Intuisi", "belajar hal unik, ide tak biasa, dan kebutuhan waktu menyendiri"],
+  "정인": ["Dukungan & Ilmu", "bantuan orang lain, belajar, dan perlindungan"],
+};
+const STAGE = {
+  "장생": "Lahir", "목욕": "Mandi", "관대": "Berpakaian", "건록": "Mandiri", "제왕": "Puncak", "쇠": "Menurun",
+  "병": "Sakit", "사": "Diam", "묘": "Simpan", "절": "Putus", "태": "Janin", "양": "Diasuh",
+};
+const GEUK = {
+  "관격": ["Struktur Jabatan", "Anda cocok di lingkungan yang teratur, memegang tanggung jawab, dan membangun reputasi."],
+  "재격": ["Struktur Harta", "Anda punya naluri praktis soal uang, usaha, dan mengelola sumber daya."],
+  "인수격": ["Struktur Ilmu", "Kekuatan Anda ada di belajar, riset, dokumen, mengajar, dan konseling."],
+  "식상격": ["Struktur Ekspresi", "Bakat Anda menonjol di kreativitas, komunikasi, seni, dan menciptakan hal baru."],
+  "비겁격": ["Struktur Kemandirian", "Anda mandiri, berjiwa pejuang, dan kuat ketika bekerja dengan rekan setara."],
+  "종왕격": ["Struktur Sangat Kuat", "Energi diri Anda sangat dominan; paling baik bila diarahkan ke satu tujuan besar."],
+  "종약격": ["Struktur Mengikuti", "Anda luwes mengikuti arus dan berkembang dengan dukungan lingkungan yang tepat."],
+  "기타": ["Struktur Campuran", "Unsur-unsur dalam bagan Anda cukup beragam tanpa satu pola yang dominan."],
+};
+const STRENGTH = {
+  strong: ["Kuat", "Energi diri Anda besar. Anda cenderung percaya diri dan tahan banting; tantangannya adalah mau mendengar orang lain dan menyalurkan energi ke hal yang produktif."],
+  weak: ["Lembut", "Energi diri Anda lebih halus. Anda peka dan mudah bekerja sama; dukungan dari orang sekitar dan rutinitas yang menjaga stamina akan sangat membantu."],
+  neutral: ["Seimbang", "Energi diri Anda cukup seimbang, sehingga Anda bisa menyesuaikan diri dengan banyak situasi."],
+};
+
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const elKey = s => String(s ?? "").trim().charAt(0);
+const tenName = k => (TEN[k] ? TEN[k][0] : k);
+const tenMean = k => (TEN[k] ? TEN[k][1] : "");
+const stemLabel = h => (STEM[h] ? `${STEM[h][0]} (${EL[STEM[h][1]].id} ${STEM[h][2] === "+" ? "Yang" : "Yin"})` : h);
+const elTag = k => (EL[k] ? `<span class="tag" style="background:${EL[k].c}">${EL[k].id}</span>` : esc(k));
+const ganzhiLabel = g => {
+  const s = STEM[g?.[0]], b = BRANCH[g?.[1]];
+  return s && b ? `${esc(g)} <span class="note">${s[0]} ${b}</span>` : esc(g);
+};
+
+function render(r) {
+  const p = r.pillarDetails;
+  const dm = r.dayStem, dmInfo = STEM[dm], dmEl = dmInfo ? EL[dmInfo[1]] : null;
+  const order = [["hour", "Jam"], ["day", "Hari"], ["month", "Bulan"], ["year", "Tahun"]];
+
+  const pillarsHtml = order.map(([k, t]) => {
+    const d = p[k];
+    return `<div class="pillar ${k === "day" ? "me" : ""}">
+      <div class="ttl">Pilar ${t}${k === "day" ? " (Anda)" : ""}</div>
+      <div class="hz">${esc(d.stem)}<br>${esc(d.branch)}</div>
+      <div class="nm">${esc(STEM[d.stem]?.[0] ?? d.stemKo)} · ${esc(BRANCH[d.branch] ?? d.branchKo)}</div>
+      <div class="nm">${elTag(STEM[d.stem]?.[1])}</div>
+    </div>`;
+  }).join("");
+
+  const fe = r.fiveElements || {};
+  const norm = {};
+  for (const [k, v] of Object.entries(fe)) norm[elKey(k)] = (norm[elKey(k)] || 0) + v;
+  const maxV = Math.max(1, ...Object.values(norm));
+  const barsHtml = ["목", "화", "토", "금", "수"].map(k => `
+    <div class="bar"><span>${EL[k].id}</span>
+      <div class="track"><div class="fill" style="width:${((norm[k] || 0) / maxV) * 100}%;background:${EL[k].c}"></div></div>
+      <span>${norm[k] || 0}</span></div>`).join("");
+  const topV = Math.max(...["목", "화", "토", "금", "수"].map(k => norm[k] || 0));
+  const strongestList = ["목", "화", "토", "금", "수"].filter(k => (norm[k] || 0) === topV).map(k => EL[k].id);
+  const missing = ["목", "화", "토", "금", "수"].filter(k => !norm[k]);
+
+  const adv = r.advanced;
+  const st = STRENGTH[adv.dayStrength.strength] || STRENGTH.neutral;
+  const gk = GEUK[adv.geukguk] || [adv.geukguk, ""];
+  const yong = (adv.yongsin || []).map(h => `${esc(h)} ${elTag(STEM[h]?.[1])}`).join(" ");
+
+  const cur = r.daeun.current;
+  const seyunNow = r.seyun.find(y => y.year === r.currentYear);
+  const daeunRows = r.daeun.list.map(d => `
+    <tr class="${cur && d.startAge === cur.startAge ? "now" : ""}">
+      <td>${d.startAge}–${d.endAge} th</td><td>${d.startYear}</td><td>${ganzhiLabel(d.ganzhi)}</td>
+      <td>${esc(tenName(d.stemTenGod))} / ${esc(tenName(d.branchTenGod))}</td><td>${esc(STAGE[d.stage12] ?? d.stage12)}</td></tr>`).join("");
+  const seyunRows = r.seyun.map(y => `
+    <tr class="${y.year === r.currentYear ? "now" : ""}">
+      <td>${y.year}</td><td>${ganzhiLabel(y.ganzhi)}</td>
+      <td>${esc(tenName(y.tenGodStem))} / ${esc(tenName(y.tenGodBranch))}</td><td>${esc(STAGE[y.stage12] ?? y.stage12)}</td></tr>`).join("");
+  const wolunRows = r.wolun.map(m => `
+    <tr><td>${m.month}</td><td>${ganzhiLabel(m.ganzhi)}</td>
+      <td>${esc(tenName(m.stemTenGod))}</td><td class="note">${esc(tenMean(m.stemTenGod))}</td></tr>`).join("");
+
+  const n = r.input;
+  const pad = v => String(v).padStart(2, "0");
+
+  return `
+  <section class="card">
+    <h2>Ringkasan untuk Anda</h2>
+    <p class="note">Lahir ${n.day}-${pad(n.month)}-${n.year} pukul ${pad(n.hour)}:${pad(n.minute)} (${esc(n.timezone)}) · ${n.gender === "남" ? "Laki-laki" : "Perempuan"} · usia ${r.currentAge} tahun</p>
+    <p><b>Elemen diri Anda: ${esc(dm)} ${dmInfo ? esc(stemLabel(dm)) : ""}.</b>
+      ${dmEl ? `Orang dengan elemen ${dmEl.id} digambarkan ${dmEl.trait}.` : ""}</p>
+    <p><b>${esc(gk[0])}.</b> ${esc(gk[1])}</p>
+    <p>Elemen paling banyak dalam bagan Anda: <b>${strongestList.join(", ")}</b> (${strongestList.length > 1 ? "masing-masing " : ""}${topV}).
+      ${missing.length ? `Elemen yang tidak muncul: ${missing.map(k => EL[k].id).join(", ")}.` : "Kelima elemen hadir dalam bagan Anda."}</p>
+    ${seyunNow ? `<p><b>Tahun ${seyunNow.year} (${esc(seyunNow.ganzhi)}):</b> tema utamanya ${esc(tenMean(seyunNow.tenGodStem))}. Di sisi lain juga ada ${esc(tenMean(seyunNow.tenGodBranch))}.</p>` : ""}
+    ${cur ? `<p><b>Siklus 10 tahunan saat ini (${esc(cur.ganzhi)}, usia ${cur.startAge}–${cur.endAge}):</b> ${esc(tenMean(cur.stemTenGod))}.</p>` : ""}
+  </section>
+
+  <section class="card">
+    <h2>Empat Pilar Anda</h2>
+    <div class="pillars">${pillarsHtml}</div>
+    <p class="note">Setiap pilar terdiri dari satu Batang Langit (atas) dan satu Cabang Bumi (bawah, berupa shio). Pilar Hari menggambarkan diri Anda.</p>
+  </section>
+
+  <section class="card">
+    <h2>Keseimbangan Lima Elemen</h2>
+    <div class="bars">${barsHtml}</div>
+  </section>
+
+  <section class="card">
+    <h2>Analisis Lanjutan</h2>
+    <dl class="kv">
+      <dt>Kekuatan diri</dt><dd><b>${st[0]}</b> (skor ${adv.dayStrength.score}). ${st[1]}</dd>
+      <dt>Struktur bagan</dt><dd>${esc(gk[0])} <span class="note">(${esc(adv.geukguk)})</span></dd>
+      <dt>Elemen penyeimbang</dt><dd>${yong || "-"} <div class="note">Elemen yang dianggap membantu menyeimbangkan bagan Anda (용신).</div></dd>
+    </dl>
+  </section>
+
+  <section class="card">
+    <h2>Siklus Keberuntungan 10 Tahunan</h2>
+    <div class="tbl-wrap"><table>
+      <thead><tr><th>Usia</th><th>Mulai</th><th>Pilar</th><th>Energi</th><th>Fase</th></tr></thead>
+      <tbody>${daeunRows}</tbody></table></div>
+  </section>
+
+  <section class="card">
+    <h2>Keberuntungan Tahunan</h2>
+    <div class="tbl-wrap"><table>
+      <thead><tr><th>Tahun</th><th>Pilar</th><th>Energi</th><th>Fase</th></tr></thead>
+      <tbody>${seyunRows}</tbody></table></div>
+  </section>
+
+  <section class="card">
+    <h2>Keberuntungan Bulanan ${r.currentYear}</h2>
+    <p class="note">Bulan di sini mengikuti kalender musim (jieqi): bulan ke-1 dimulai sekitar 4 Februari.</p>
+    <div class="tbl-wrap"><table>
+      <thead><tr><th>Bulan</th><th>Pilar</th><th>Energi</th><th>Artinya</th></tr></thead>
+      <tbody>${wolunRows}</tbody></table></div>
+  </section>
+
+  <section class="card">
+    <details>
+      <summary>Hasil asli dari ssaju (bahasa Korea)</summary>
+      <pre>${esc(r.toMarkdown())}</pre>
+    </details>
+  </section>`;
+}
+
+const $ = id => document.getElementById(id);
+$("unknown").addEventListener("change", e => { $("time").disabled = e.target.checked; });
+
+$("f").addEventListener("submit", e => {
+  e.preventDefault();
+  $("err").textContent = "";
+  try {
+    const [y, m, d] = $("date").value.split("-").map(Number);
+    if (!y || !m || !d) throw new Error("Tanggal lahir wajib diisi.");
+    let hour = 12, minute = 0;
+    if (!$("unknown").checked && $("time").value) [hour, minute] = $("time").value.split(":").map(Number);
+    const result = calculateSaju({
+      year: y, month: m, day: d, hour, minute,
+      gender: $("gender").value, calendar: "solar", timezone: $("tz").value,
+    });
+    $("out").innerHTML = render(result);
+    $("out").classList.remove("hidden");
+    $("out").scrollIntoView({ behavior: "smooth", block: "start" });
+  } catch (err) {
+    $("err").textContent = "Gagal menghitung: " + (err?.message || err);
+  }
+});
+</script>
+</body>
+</html>

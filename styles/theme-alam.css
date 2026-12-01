@@ -1,0 +1,20 @@
+/* Alternatif 3: Alam Damai
+   Pasangan huruf "Wellness Calm" (Lora + Raleway) dan palet hijau sage + krem + terakota
+   dari data ui-ux-pro-max (kategori wellness/yoga). */
+:root {
+  color-scheme: light;
+  --font-display: "Lora", Georgia, serif;
+  --font-body: "Raleway", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --h1-weight: 500; --h2-weight: 500;
+  --hero-align: left;
+  --bg: #f3f1ea; --surface: #fbfaf6; --surface-2: #ece9df;
+  --text: #2d3a2e; --muted: #5b685c; --line: #dcd8cb;
+  --accent: #4f6f52; --accent-ink: #ffffff; --accent-soft: #e3eadf;
+  --danger: #a5361f;
+  --wood: #3f7a4b; --fire: #b5523a; --earth: #8a6420; --metal: #5f6670; --water: #2f5f8a;
+  --radius: 8px; --radius-sm: 6px; --radius-btn: 6px;
+  --shadow: none;
+}
+.lead { margin-left: 0; }
+.hero .ornament { margin-left: 0; width: 48px; height: 3px; background: #b5654a; opacity: 1; }
+.card { border-left: 4px solid var(--accent); }
